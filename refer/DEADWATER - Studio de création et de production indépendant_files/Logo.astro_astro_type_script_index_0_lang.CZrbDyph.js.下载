@@ -1,0 +1,1 @@
+import{r as e}from"./gsap.DjdryQqo.js";e.set(document.querySelector(`[data-year] svg path`),{drawSVG:`0% 0%`});

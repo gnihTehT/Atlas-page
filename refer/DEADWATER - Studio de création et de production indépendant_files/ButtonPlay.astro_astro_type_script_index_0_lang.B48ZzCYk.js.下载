@@ -1,0 +1,1 @@
+import{t as e}from"./TrackedMouseButton.BDh_yNld.js";var t=class extends e{connectedCallback(){this.subscribeToMouse()}disconnectedCallback(){this.unsubscribeFromMouse()}};customElements.define(`button-play`,t);

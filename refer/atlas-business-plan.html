@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atlas 商业计划书 | Reverse: 创作者的世界基础设施</title>
+  <style>
+    :root{
+      --bg:#fff;
+      --surface:#f7f7f5;
+      --surface2:#f0f0ec;
+      --mint:#cce6d0;
+      --mint-deep:#4a9e60;
+      --border:#e2e2de;
+      --border2:#d0d0ca;
+      --text:#111;
+      --muted:#555;
+      --muted2:#888;
+      --red:#9f2a1d;
+      --red-bg:#fdf2f2;
+      --red-border:#f1beb7;
+      --green:#1a7a3a;
+      --green-bg:#f0faf3;
+      --green-border:#a8d8b4;
+      --amber:#7a4a08;
+      --amber-bg:#fffbf0;
+      --amber-border:#f4d28d;
+      --blue:#233c71;
+      --blue-bg:#f1f5ff;
+      --blue-border:#b8c7ea;
+      --sans:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
+      --radius:clamp(.75rem,1.5rem,2rem);
+      --radius-sm:.5rem;
+      --max-w:1080px;
+      --section-gap:4rem;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.78;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+    .mint-strip{height:4px;background:linear-gradient(90deg,var(--mint),var(--mint-deep))}
+    nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+    .nav-inner{max-width:var(--max-w);margin:0 auto;padding:.85rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    .brand{display:flex;align-items:center;gap:.65rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+    .brand-mark{width:26px;height:26px;border:1px solid var(--text);border-radius:50%;display:grid;place-items:center;font-size:12px;line-height:1}
+    nav ul{list-style:none;display:flex;gap:.9rem;margin:0;padding:0;flex-wrap:wrap;justify-content:flex-end;font-size:.9rem}
+    nav ul li a{opacity:.72;color:var(--text);text-decoration:none}
+    .status-tag{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--border2);border-radius:999px;padding:.35rem .7rem;font-size:.78rem;color:var(--muted);background:#fff;white-space:nowrap}
+    .status-dot{width:.45rem;height:.45rem;border-radius:50%;background:var(--mint-deep)}
+    .wrap{max-width:var(--max-w);margin:0 auto;padding:0 1.2rem}
+    .hero{padding:4.5rem 0 3rem;border-bottom:1px solid var(--border);background:linear-gradient(90deg,rgba(204,230,208,.28),rgba(255,255,255,0) 34%),radial-gradient(circle at 85% 8%,rgba(204,230,208,.5),rgba(255,255,255,0) 26%)}
+    .tag-label{display:inline-flex;gap:.6rem;align-items:center;text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;font-weight:900;color:var(--muted);margin-bottom:1.35rem}
+    .tag-label:before{content:"";display:block;width:2rem;height:1px;background:var(--mint-deep)}
+    h1{font-size:clamp(2.15rem,4.8vw,4.2rem);margin:0 0 1.4rem;max-width:880px;font-weight:800;line-height:1.12}
+    .hero-sub{max-width:880px;font-size:clamp(1.08rem,2vw,1.3rem);color:var(--muted);margin:0 0 2rem}
+    .hero-sub strong{color:var(--text)}
+    .hero-meta{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.5rem}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.85rem;margin-top:2.1rem}
+    .stat,.card,.container,.source-card{background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--radius-sm)/2)}
+    .stat{padding:1rem;min-height:120px}
+    .stat-kicker{color:var(--muted2);font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;font-weight:900;margin-bottom:.35rem}
+    .stat-value{font-size:1.6rem;line-height:1.15;margin-bottom:.45rem}
+    .stat-copy{color:var(--muted);font-size:.92rem;line-height:1.45}
+    .content{padding:3.5rem 0 5rem}
+    .section{margin-bottom:var(--section-gap);scroll-margin-top:92px}
+    .sh{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:end;margin-bottom:1.35rem}
+    .sh-num{color:var(--mint-deep);font-weight:900;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase}
+    .sh h2{margin:0;font-size:clamp(1.9rem,4vw,3rem);border-bottom:1px solid var(--border2);padding-bottom:.45rem;line-height:1.12}
+    .lead{font-size:1.08rem;color:var(--muted);max-width:900px;margin:0 0 1.2rem}
+    .lead strong{color:var(--text)}
+    h3.line{margin:1.6rem 0 .7rem;font-size:1.35rem;line-height:1.2}
+    .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+    .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+    .card{padding:1.05rem}
+    .card-icon{width:2.2rem;height:2.2rem;display:grid;place-items:center;border:1px solid var(--border2);border-radius:50%;margin-bottom:.85rem;background:#fff;font-weight:900}
+    .card h3{margin:.1rem 0 .55rem;font-size:1.22rem;line-height:1.2}
+    .card p{margin:.4rem 0;color:var(--muted)}
+    .card ul{margin:.55rem 0 0;padding-left:1.1rem;color:var(--muted)}
+    .card li{margin:.22rem 0}
+    .pill-row{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.65rem}
+    .pill{border:1px solid var(--border2);background:#fff;color:var(--muted);border-radius:999px;padding:.22rem .55rem;font-size:.78rem;font-weight:700}
+    .pill.green{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+    .pill.red{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+    .pill.amber{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+    .pill.blue{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue)}
+    .pill.todo{background:#fff;border-style:dashed;color:var(--amber);border-color:var(--amber-border)}
+    .container{padding:1rem;background:#fff;margin:1rem 0}
+    table{width:100%;border-collapse:separate;border-spacing:0;font-size:.92rem}
+    th,td{text-align:left;vertical-align:top;padding:.75rem;border-bottom:1px solid var(--border)}
+    th{background:var(--surface2);color:var(--text);font-weight:900;white-space:nowrap}
+    tr:last-child td{border-bottom:none}
+    td{color:var(--muted)}
+    td strong{color:var(--text)}
+    .quote{border-left:4px solid var(--mint-deep);padding:1rem 1.2rem;background:var(--green-bg);border-radius:calc(var(--radius-sm)/2);margin:1rem 0;font-size:1.12rem}
+    .quote.amber{border-left-color:var(--amber-border);background:var(--amber-bg)}
+    .thesis{background:#111;color:#fff;border-radius:var(--radius);padding:2rem;margin:1.4rem 0}
+    .thesis h3{font-size:1.9rem;margin:0 0 .8rem;line-height:1.2}
+    .thesis p{color:#ddd;margin:.55rem 0}
+    .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin-top:1rem}
+    .flow-step{background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--radius-sm)/2);padding:.85rem;min-height:130px}
+    .flow-step b{display:block;margin-bottom:.3rem}
+    .flow-step span{color:var(--muted);font-size:.86rem;line-height:1.45;display:block}
+    .flow-step .when{font-size:.75rem;font-weight:900;color:var(--mint-deep);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:.3rem}
+    .assumption{font-size:.82rem;color:var(--amber);background:var(--amber-bg);border:1px dashed var(--amber-border);border-radius:calc(var(--radius-sm)/2);padding:.5rem .8rem;margin:.8rem 0}
+    footer{border-top:1px solid var(--border);padding:2rem 1.2rem;color:var(--muted2);font-size:.9rem}
+    .footer-inner{max-width:var(--max-w);margin:0 auto;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    @media(max-width:900px){
+      .stats,.grid-4{grid-template-columns:repeat(2,1fr)}
+      .grid-3,.grid-2{grid-template-columns:1fr}
+      .flow{grid-template-columns:repeat(2,1fr)}
+      .nav-inner{align-items:flex-start;flex-direction:column}
+      nav ul{justify-content:flex-start}
+    }
+    @media(max-width:560px){
+      .stats,.flow{grid-template-columns:1fr}
+      h1{font-size:2.1rem}
+      .hero{padding-top:3rem}
+      th,td{padding:.55rem;font-size:.82rem}
+    }
+  </style>
+</head>
+<body>
+  <div class="mint-strip"></div>
+  <nav>
+    <div class="nav-inner">
+      <div class="brand"><span class="brand-mark">A</span> Atlas · Business Plan</div>
+      <ul>
+        <li><a href="#problem">问题</a></li>
+        <li><a href="#solution">产品</a></li>
+        <li><a href="#market">市场</a></li>
+        <li><a href="#model">商业模式</a></li>
+        <li><a href="#moat">壁垒</a></li>
+        <li><a href="#gtm">GTM</a></li>
+        <li><a href="#roadmap">路线图</a></li>
+        <li><a href="#financials">财务</a></li>
+        <li><a href="#funding">融资</a></li>
+        <li><a href="#risks">风险</a></li>
+      </ul>
+      <span class="status-tag"><span class="status-dot"></span> 机密 / 2026-07-23</span>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="tag-label">Business Plan · Confidential</div>
+      <h1>Atlas：原创角色企划的世界基础设施</h1>
+      <p class="hero-sub">
+        一句话：<strong>Atlas 是企划生态的 GitHub + Shopify——让主催建造世界、让参与者生活在世界里、让共同创作沉淀为可归属、可展示、可变现的世界资产。</strong>
+      </p>
+      <p class="hero-sub" style="font-size:1.05rem">
+        品牌命题 Reverse：反转 AI 创作链路里的权力方向。不是 AI 替你创作，而是 AI 被你的世界观驯化。
+      </p>
+      <div class="hero-meta">
+        <span class="pill green">种子轮</span>
+        <span class="pill">阶段：黑客松 MVP 已完成 Demo</span>
+        <span class="pill">赛道：创作者工具 × 垂直社区 × AI 基础设施</span>
+        <span class="pill todo">融资金额 [待填]</span>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-kicker">市场</div>
+          <div class="stat-value">$42亿→$668亿</div>
+          <div class="stat-copy">全球 AI 游戏/互动叙事市场 2025–2035E</div>
+        </div>
+        <div class="stat">
+          <div class="stat-kicker">旧范式证伪</div>
+          <div class="stat-value">60% 月流失</div>
+          <div class="stat-copy">AI 陪伴头部产品数据；文生图路线遭供给侧抵制</div>
+        </div>
+        <div class="stat">
+          <div class="stat-kicker">我们的切入</div>
+          <div class="stat-value">供给侧瓶颈</div>
+          <div class="stat-copy">主催/企主：被所有竞对忽略、但决定生态存亡的角色</div>
+        </div>
+        <div class="stat">
+          <div class="stat-kicker">模式</div>
+          <div class="stat-value">工具订阅 + 交易抽成</div>
+          <div class="stat-copy">不烧模型换增长，不依赖广告</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="wrap">
+
+      <!-- 01 摘要 -->
+      <section class="section" id="exec">
+        <div class="sh"><div class="sh-num">01</div><h2>执行摘要</h2></div>
+        <div class="thesis">
+          <h3>陪伴范式死于单位经济，文生图范式死于供给侧抵制。下一个十亿美元机会在创作层：为"共同建造虚构世界"提供基础设施。</h3>
+          <p>AI 角色互动市场已被验证（头部产品 MAU 数千万），但两条主流路线都在被自己的数据证伪：人机陪伴（星野 ARPPU $5、月流失 60%、C 端毛利 4.7%）和文生图 OC 工具（与绘圈利益、审美正面冲突）。市场报告明确指出：最高性价比切入点是创作者生产力工具 + 垂直社区。</p>
+          <p>Atlas 从企划生态的真实痛点切入——这个高粘性创作社群至今寄生在 QQ 群、长图和群文件里。我们服务被所有人忽略的供给侧瓶颈（主催），用世界组件 + 版本管理 + 贡献链把"散落在群聊里的企划"变成"可报名、可审核、可共创、可归档的世界资产"。</p>
+        </div>
+        <div class="grid-3">
+          <div class="card"><div class="card-icon">痛</div><h3>问题</h3><p>企划生态供需两旺，但基础设施为零：入口靠人脉、审核靠私聊、设定散落群文件、结企即散场、主催被劳动压垮。</p></div>
+          <div class="card"><div class="card-icon">解</div><h3>方案</h3><p>企划全生命周期容器：企划大厅→报名审核→Wiki+World Canvas→Live 共创→结企档案。AI 只做档案员/校对员/书记员。</p></div>
+          <div class="card"><div class="card-icon">钱</div><h3>模式</h3><p>主催订阅（专业企划空间）+ 素材模板市场抽成 + 结企档案增值服务 + 长期 IP 孵化分成。</p></div>
+        </div>
+      </section>
+
+      <!-- 02 问题 -->
+      <section class="section" id="problem">
+        <div class="sh"><div class="sh-num">02</div><h2>问题：一个供需溢出的生态，寄生在错误的基础设施上</h2></div>
+        <p class="lead">以下不是调研推断，而是来自企划社群一手截图的直接证据：</p>
+        <div class="container">
+          <table>
+            <thead><tr><th>证据</th><th>背后的结构性问题</th><th>代价</th></tr></thead>
+            <tbody>
+              <tr><td><strong>评论区大量「求人脉」「好想玩」</strong></td><td>参与入口依赖熟人网络与转发链，需求溢出</td><td>想玩的人进不去，企划招不到合适的人</td></tr>
+              <tr><td><strong>企主吐槽开企三天建城、600 字企划书、27 人数据包</strong></td><td>主催劳动强度被严重低估，是供给侧瓶颈</td><td>优质主催 burnout，供给持续短缺</td></tr>
+              <tr><td><strong>邀请制、审核制、QQ 群容量限制</strong></td><td>不是不想开放，是开放后秩序不可控</td><td>生态规模被人为压扁</td></tr>
+              <tr><td><strong>企划书散落在图片长图与群文件</strong></td><td>规则、世界观、角色卡无统一结构，无法检索</td><td>设定在群聊里被改，没人知道谁改的</td></tr>
+              <tr><td><strong>作品结企后散在 QQ 相册、小红书、空间</strong></td><td>优质原创内容没有成为可展示资产</td><td>共同创作的记忆归零，无法复利</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="quote">关键判断：第一用户不是「想玩 AI 聊天的人」，而是「想让一个原创世界被共同建造、被有序参与、被完整留下来的人」。</div>
+
+        <h3 class="line">为什么现有方案都不成立</h3>
+        <div class="grid-3">
+          <div class="card"><h3>AI 陪伴（C.AI / 星野）</h3><p>关系发生在人与 AI 之间，$5 ARPPU + 60% 月流失证明人机亲密不构成持久价值。</p><div class="pill-row"><span class="pill red">单位经济死亡</span></div></div>
+          <div class="card"><h3>文生图 OC 工具</h3><p>抽卡式生成否定作者性、冲击绘圈接稿经济与风格所有权，遭供给侧组织化抵制（Art Fight 已明文禁 AI）。</p><div class="pill-row"><span class="pill red">供给侧抵制</span></div></div>
+          <div class="card"><h3>世界观工具 / QQ 工作流</h3><p>World Anvil 们只管理世界资料，不管招募、审核、共创、归档；QQ 群保留了人味但结构承载力为零。</p><div class="pill-row"><span class="pill amber">只解决一半</span></div></div>
+        </div>
+      </section>
+
+      <!-- 03 产品 -->
+      <section class="section" id="solution">
+        <div class="sh"><div class="sh-num">03</div><h2>产品：企划全生命周期的世界容器</h2></div>
+        <p class="lead">覆盖企划从发起到归档的完整链路（黑客松 Demo 已打通主链路）：</p>
+        <div class="flow">
+          <div class="flow-step"><b>发起</b><span>模板创建画企/文企/混合企，世界简介、规则、企划级 AI 政策。</span></div>
+          <div class="flow-step"><b>招募</b><span>公开页 + 预热订阅 + 名额 + 候补名单，替代转发求人。</span></div>
+          <div class="flow-step"><b>审核</b><span>结构化报名 + 主催批量审核台，替代 QQ 私聊。</span></div>
+          <div class="flow-step"><b>建造</b><span>Wiki 条目 + World Canvas：地点/角色/组织/事件互为节点。</span></div>
+          <div class="flow-step"><b>共创</b><span>角色进入地点、参与 Live Event、建立双方确认的关系。</span></div>
+          <div class="flow-step"><b>版本</b><span>GitHub 式修改提案与采纳，设定变更有来源、有审核、可回滚。</span></div>
+          <div class="flow-step"><b>归档</b><span>结企自动生成公开档案：作品展、角色人生、时间线、贡献者。</span></div>
+          <div class="flow-step"><b>沉淀</b><span>贡献链记录「谁和谁共同建造过什么」，成为创作者的资产证明。</span></div>
+        </div>
+
+        <h3 class="line">AI 的位置：clerk, not author</h3>
+        <div class="grid-2">
+          <div class="card">
+            <h3>AI 做什么</h3>
+            <ul>
+              <li><strong>档案员</strong>：整理企划书结构，提取规则/时间线/字段（进入待确认状态）</li>
+              <li><strong>校对员</strong>：检查设定矛盾、引用缺失、时间线冲突（只提示，不裁决）</li>
+              <li><strong>书记员</strong>：总结事件记录、生成版本变更与结企纪要</li>
+              <li><strong>检索工具</strong>：查找设定、历史版本、授权状态（链接原始条目）</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>AI 不做什么（红线）</h3>
+            <ul>
+              <li>不自动覆盖正式设定，不替代审核组判断</li>
+              <li>不一键生成完整角色默认参企</li>
+              <li>不裁决角色关系、剧情结果、设定归属</li>
+              <li>图片生成能力<strong>全局默认关闭</strong>，由主催按企划配置 AI 政策并公示</li>
+            </ul>
+            <div class="pill-row"><span class="pill green">克制即信任资产</span></div>
+          </div>
+        </div>
+
+        <h3 class="line">四类用户与各自的价值</h3>
+        <div class="grid-4">
+          <div class="card"><div class="card-icon">主</div><h3>主催 / 企主</h3><p>首要 ICP。从"一个人扛全部"到"有结构、有助手、有归档"。</p><div class="pill-row"><span class="pill green">付费主体</span></div></div>
+          <div class="card"><div class="card-icon">参</div><h3>参与者</h3><p>OC 真正活在世界里：地点、关系、事件、贡献全部留痕。</p><div class="pill-row"><span class="pill">增长侧</span></div></div>
+          <div class="card"><div class="card-icon">审</div><h3>设定 / 审核组</h3><p>隐形劳动首次可见：版本、结算、冲突调解全部留名。</p><div class="pill-row"><span class="pill amber">协作侧</span></div></div>
+          <div class="card"><div class="card-icon">观</div><h3>观众</h3><p>浏览公开企划与结企档案，下一期转化为参与者。</p><div class="pill-row"><span class="pill blue">传播侧</span></div></div>
+        </div>
+      </section>
+
+      <!-- 04 市场 -->
+      <section class="section" id="market">
+        <div class="sh"><div class="sh-num">04</div><h2>市场规模：TAM / SAM / SOM</h2></div>
+        <div class="container">
+          <table>
+            <thead><tr><th>层级</th><th>定义</th><th>规模估算</th><th>依据</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>TAM</strong></td>
+                <td>全球 AI 互动叙事 + 创作者工具市场</td>
+                <td><strong>$42亿（2025）→ $668亿（2035E）</strong></td>
+                <td>行业公开预测；AI 游戏市场复合高增长</td>
+              </tr>
+              <tr>
+                <td><strong>SAM</strong></td>
+                <td>OC/企划/世界观创作者工具与社区（中英文圈）</td>
+                <td><strong>数千万创作者，$5–10亿 可服务市场</strong></td>
+                <td>参照：星野/Talkie 2760 万 MAU 中的创作者侧；World Anvil/Toyhouse 百万级注册用户；饼次元等垂直社区</td>
+              </tr>
+              <tr>
+                <td><strong>SOM</strong></td>
+                <td>首 24 个月：中文企划圈层（画企/文企/混合企）</td>
+                <td><strong>目标 3–5 万注册用户、1500–3000 个企划、300–800 付费主催</strong></td>
+                <td>冷启动 1–2 个高粘性圈层（COC 调查员/古风/furry/马设等候选），靠主催口碑裂变</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="assumption">注：SAM/SOM 为基于公开数据的示例估算，需用圈层普查数据校准（见 GTM 验证计划）。</div>
+
+        <h3 class="line">为什么是现在（Why Now）</h3>
+        <div class="grid-3">
+          <div class="card"><div class="card-icon">1</div><h3>需求已被双重验证</h3><p>数千万 MAU 验证"与虚构角色互动"的大众需求；企划社群"求人脉/邀请制/名额限制"证明供给侧短缺——需求溢出通常意味着定价权。</p></div>
+          <div class="card"><div class="card-icon">2</div><h3>旧范式同时撞墙</h3><p>陪伴模式单位经济死亡、文生图遭供给侧抵制、AI Dungeon 事件证明套壳必死——窗口正在为"把人放回中心"的产品打开。</p></div>
+          <div class="card"><div class="card-icon">3</div><h3>AI 成本拐点</h3><p>开源/本地推理成熟使"AI 做档案员"的辅助层成本可控，不再需要把生成能力当卖点烧钱——恰好匹配我们的克制架构。</p></div>
+        </div>
+      </section>
+
+      <!-- 05 商业模式 -->
+      <section class="section" id="model">
+        <div class="sh"><div class="sh-num">05</div><h2>商业模式</h2></div>
+        <div class="thesis">
+          <h3>付费逻辑：向"被解救的供给侧"收钱，而不是向"被娱乐的消费者"收钱。</h3>
+          <p>主催为省几十小时的劳动付费，创作者为资产沉淀与展示付费——参考创作者工具（World Anvil/Campfire/Notion）的付费意愿，而非陪伴产品的 $5 ARPPU。</p>
+        </div>
+        <div class="container">
+          <table>
+            <thead><tr><th>收入流</th><th>内容</th><th>定价（示例假设）</th><th>启动时间</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>1. 主催订阅（核心）</strong></td>
+                <td>专业企划空间：更多同时进行的企划、更大成员容量、高级审核台、版本历史深度、私密企划</td>
+                <td>免费层 1 个公开企划；Pro ¥28/月；Studio ¥68/月（多企划+设定组协作）</td>
+                <td>公开版上线即开</td>
+              </tr>
+              <tr>
+                <td><strong>2. 素材与模板市场抽成</strong></td>
+                <td>地图、规则模板、世界组件、视觉主题的交易市场（创作者上传，平台审核授权链）</td>
+                <td>平台抽成 15–20%（对照：星野创作者分成仅 2%，我们倒过来）</td>
+                <td>第 12 个月起</td>
+              </tr>
+              <tr>
+                <td><strong>3. 结企档案增值</strong></td>
+                <td>高级导出（精装企划书 PDF）、实体画册印刷服务、定制公开页主题</td>
+                <td>按次收费 ¥29–299</td>
+                <td>第 9 个月起</td>
+              </tr>
+              <tr>
+                <td><strong>4. IP 孵化分成（长期期权）</strong></td>
+                <td>热门世界/OC 的授权对接：周边、游戏 NPC、短剧、虚拟主播</td>
+                <td>交易撮合分成（比例另议）</td>
+                <td>第 24 个月起</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="line">明确不做的收入</h3>
+        <div class="grid-3">
+          <div class="card"><h3>✕ 广告</h3><p>广告是低 ARPU 的遮羞布，且与"创作者资产平台"的信任定位冲突。</p></div>
+          <div class="card"><h3>✕ 数据/训练素材出售</h3><p>Non-extractive 是品牌承诺：创作者内容默认不用于训练、不再分发。这是获客资产，不能卖。</p></div>
+          <div class="card"><h3>✕ 烧模型换增长的免费生成</h3><p>AI 生成不是商品，AI 节省的主催劳动时间才是。推理成本被架构性压薄。</p></div>
+        </div>
+        <div class="quote">单位经济对比：星野模式 = 2760 万 MAU × $5 ARPPU × 4.7% 毛利；Atlas 模式 = 数千付费主催 × ¥28–68/月 × 工具级毛利（推理成本占比 &lt;10%）。规模小三个数量级，毛利健康一个数量级。</div>
+      </section>
+
+      <!-- 06 壁垒 -->
+      <section class="section" id="moat">
+        <div class="sh"><div class="sh-num">06</div><h2>竞争格局与护城河</h2></div>
+        <p class="lead">定位一句话：<strong>所有人都在争消费侧（让玩家和 AI 玩得爽）或工具侧（让作者整理设定），Atlas 独占治理侧——管理一个世界如何被一群人共同进入、改变和记住。</strong>真正的现任竞对是 QQ 群 + 腾讯文档工作流。</p>
+        <div class="container">
+          <table>
+            <thead><tr><th>竞对类别</th><th>代表</th><th>它们的缺口</th><th>我们的差异</th></tr></thead>
+            <tbody>
+              <tr><td><strong>AI 角色聊天</strong></td><td>Character.AI、星野/Talkie</td><td>关系在人与 AI 之间；单位经济已证伪</td><td>角色属于作者与世界；真人关系必须双方确认</td></tr>
+              <tr><td><strong>AI 叙事沙盒</strong></td><td>AI Dungeon、Voyage</td><td>AI 自动推进冲掉共同裁决；供应商依赖</td><td>世界状态变更必须人类确认；AI 可替换可关闭</td></tr>
+              <tr><td><strong>世界观工具</strong></td><td>World Anvil、Kanka、Campfire</td><td>只管资料，不管招募/审核/共创/归档</td><td>管理世界的社会生命周期，不只是资料</td></tr>
+              <tr><td><strong>OC 档案/文生图</strong></td><td>Toyhouse、饼次元、OC Maker</td><td>静态档案；文生图遭供给侧抵制</td><td>OC 进入多人事件场；AI 图片默认关闭</td></tr>
+              <tr><td><strong>创作活动社区</strong></td><td>Art Fight</td><td>周期性活动，非长期世界容器</td><td>吸收其 bond，升级为共同生活在一个世界</td></tr>
+              <tr><td><strong>现任工作流</strong></td><td>QQ 群、小红书、腾讯文档</td><td>结构承载力为零</td><td>保留人味，补上结构</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="line">三条护城河（随时间加深，不随模型贬值）</h3>
+        <div class="grid-3">
+          <div class="card"><div class="card-icon">1</div><h3>领域语义深度</h3><p>角色归属、企划审核、事件结算、AI 政策是原生领域对象。通用工具要追上需要重做整个数据模型。</p></div>
+          <div class="card"><div class="card-icon">2</div><h3>世界资产与贡献链网络效应</h3><p>每个结企档案都是不可迁移的共同记忆；创作者的关系网与贡献记录沉淀得越久，迁移成本越高。</p></div>
+          <div class="card"><div class="card-icon">3</div><h3>社群信任（AI 克制）</h3><p>在反 AI 情绪真实的社群里，信任是最难复制的资产。文生图产品越扩张越积累敌意，我们越扩张越积累信任。</p></div>
+        </div>
+      </section>
+
+      <!-- 07 GTM -->
+      <section class="section" id="gtm">
+        <div class="sh"><div class="sh-num">07</div><h2>Go-To-Market：圈层冷启动</h2></div>
+        <div class="flow">
+          <div class="flow-step"><span class="when">Phase 0 · 现在</span><b>黑客松验证</b><span>Demo 打通主链路；收集 20 个真实企划招募贴建字段库；访谈 8–12 位主催。</span></div>
+          <div class="flow-step"><span class="when">Phase 1 · 0–3 月</span><b>单圈层私测</b><span>选 1 个高粘性圈层（候选：COC 调查员/古风/furry/马设），邀请 10–20 位口碑主催免费开企，全程陪跑。</span></div>
+          <div class="flow-step"><span class="when">Phase 2 · 3–9 月</span><b>公开版 + 付费</b><span>结企档案成为天然传播物料（每个档案都是获客页）；开启主催订阅；移动端主链路打磨。</span></div>
+          <div class="flow-step"><span class="when">Phase 3 · 9–24 月</span><b>市场与生态</b><span>素材模板市场上线、跨圈层扩展、IP 孵化试点。</span></div>
+        </div>
+        <h3 class="line">获客飞轮</h3>
+        <div class="quote">主催开企 → 参与者进入（每人带来自己的 OC 与社交关系）→ 共创产生作品 → 结企档案公开展示 → 观众看到"原来企划可以不散场" → 观众中的潜在主催开新企。<strong>增长引擎是供给侧的成就感，不是买量。</strong></div>
+        <div class="assumption">待验证：冷启动圈层选择、参与者转化漏斗、QQ 工作流迁移成本——已列入 90 天调研计划（访谈主催 8–12 人、参与者漏斗埋点、3 个任务的原型测试）。</div>
+      </section>
+
+      <!-- 08 路线图 -->
+      <section class="section" id="roadmap">
+        <div class="sh"><div class="sh-num">08</div><h2>产品路线图</h2></div>
+        <div class="container">
+          <table>
+            <thead><tr><th>阶段</th><th>交付</th><th>北极星指标</th></tr></thead>
+            <tbody>
+              <tr><td><strong>M1–M3 私测</strong></td><td>报名审核台、Wiki 条目、World Canvas 基础版、企划公开页</td><td>10–20 个企划完整跑完生命周期；主催 NPS &gt; 50</td></tr>
+              <tr><td><strong>M4–M9 公开版</strong></td><td>移动端主链路、Live Event 基础、版本与审核流、主催订阅、结企档案生成</td><td>月活企划数；结企率 &gt; 40%；付费主催 100+</td></tr>
+              <tr><td><strong>M10–M18 生态</strong></td><td>素材模板市场、贡献链公开页、档案增值导出、跨圈层扩展</td><td>市场 GMV；付费主催 500+；次月留存（主催）&gt; 70%</td></tr>
+              <tr><td><strong>M19–M36 IP 层</strong></td><td>世界资产授权对接、IP 孵化试点、海外版评估</td><td>IP 交易首单；ARR [待填目标]</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lead" style="margin-top:1rem">核心指标哲学：<strong>不看生成量，看世界资产沉淀</strong>——活跃企划数、结企率、条目/版本数、贡献链密度、档案页自然流量。</p>
+      </section>
+
+      <!-- 09 财务 -->
+      <section class="section" id="financials">
+        <div class="sh"><div class="sh-num">09</div><h2>财务概览（示例模型）</h2></div>
+        <div class="assumption">以下为基于示例假设的三年模型，用于说明单位经济结构，非预测承诺。所有数字可在定价实验后替换。</div>
+        <div class="container">
+          <table>
+            <thead><tr><th>指标</th><th>Year 1</th><th>Year 2</th><th>Year 3</th></tr></thead>
+            <tbody>
+              <tr><td><strong>注册用户</strong></td><td>8,000</td><td>40,000</td><td>120,000</td></tr>
+              <tr><td><strong>活跃企划数（月）</strong></td><td>300</td><td>1,500</td><td>4,500</td></tr>
+              <tr><td><strong>付费主催</strong></td><td>150</td><td>800</td><td>2,800</td></tr>
+              <tr><td><strong>订阅收入（年）</strong></td><td>¥6 万</td><td>¥40 万</td><td>¥150 万</td></tr>
+              <tr><td><strong>市场抽成 + 档案增值</strong></td><td>—</td><td>¥15 万</td><td>¥90 万</td></tr>
+              <tr><td><strong>总收入</strong></td><td><strong>¥6 万</strong></td><td><strong>¥55 万</strong></td><td><strong>¥240 万</strong></td></tr>
+              <tr><td><strong>毛利率</strong></td><td>—</td><td>&gt;75%</td><td>&gt;80%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="line">成本结构（与陪伴产品的根本差异）</h3>
+        <div class="grid-3">
+          <div class="card"><h3>推理成本 &lt;10%</h3><p>AI 只做整理/查漏/摘要，调用量与用户时长弱相关；不像陪伴产品"用户越爱玩，亏得越多"。</p></div>
+          <div class="card"><h3>获客成本 ≈ 0</h3><p>结企档案即获客物料，主催口碑即渠道；不投信息流广告。</p></div>
+          <div class="card"><h3>主要成本 = 人</h3><p>产品研发 + 社群运营（陪跑主催）。资金用途清晰，无烧钱项。</p></div>
+        </div>
+      </section>
+
+      <!-- 10 团队 -->
+      <section class="section" id="team">
+        <div class="sh"><div class="sh-num">10</div><h2>团队</h2></div>
+        <div class="assumption">[待填] 创始人与核心成员背景。建议突出：① 企划/OC 社群的原生参与深度（这是 why-you 的核心）；② 产品与工程能力；③ 对绘圈/文圈生态规则的一手理解。</div>
+        <div class="quote">Why us：我们不是站在「AI 能做什么」往外看，而是站在企划生态的真实劳动侧往里看。对主催工作流、报名审核、结企散场的拆解颗粒度，来自原生社群的一手观察——这是所有竞对都没有站过的位置。</div>
+      </section>
+
+      <!-- 11 融资 -->
+      <section class="section" id="funding">
+        <div class="sh"><div class="sh-num">11</div><h2>融资需求</h2></div>
+        <div class="container">
+          <table>
+            <thead><tr><th>项目</th><th>内容</th></tr></thead>
+            <tbody>
+              <tr><td><strong>轮次</strong></td><td>种子轮</td></tr>
+              <tr><td><strong>金额</strong></td><td>[待填]（建议口径：支撑 18–24 个月 runway，到达"付费主催 500+、市场 GMV 验证"里程碑）</td></tr>
+              <tr><td><strong>资金用途</strong></td><td>产品研发 55% / 社群运营与主催陪跑 25% / 基础设施 10% / 储备 10%（示例比例）</td></tr>
+              <tr><td><strong>关键里程碑</strong></td><td>M9 公开版 + 100 付费主催 → M18 素材市场上线 + 500 付费主催 → 具备 A 轮叙事（创作层基础设施 + IP 期权）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="thesis">
+          <h3>投资论点：模型的灵魂是参数，产品的灵魂永远是人——前者每 18 个月贬值一次，后者只会随时间增值。</h3>
+          <p>凡是能沉淀为壁垒的（世界结构、人际关系、贡献链、结企档案），必须由人产生、归人所有；凡是会被供应商绑架的（生成能力、内容政策），必须可替换、可关闭、可降级。Atlas 是第一个按这个原则架构的企划基础设施。</p>
+        </div>
+      </section>
+
+      <!-- 12 风险 -->
+      <section class="section" id="risks">
+        <div class="sh"><div class="sh-num">12</div><h2>风险与对策</h2></div>
+        <div class="container">
+          <table>
+            <thead><tr><th>风险</th><th>等级</th><th>对策</th></tr></thead>
+            <tbody>
+              <tr><td><strong>付费意愿不成立</strong>：主催习惯免费工具，不愿订阅</td><td><span class="pill red">高</span></td><td>上线前完成定价实验（访谈+意向金测试）；免费层保证公开企划完整可用，付费点落在"多企划/容量/深度协作"等供给侧刚需</td></tr>
+              <tr><td><strong>迁移成本</strong>：QQ 工作流粘性极强</td><td><span class="pill red">高</span></td><td>不做"替代 QQ"，做"企划的结构层"，群聊仍是通讯层；提供长图/文档一键导入、档案一键分享到小红书/QQ</td></tr>
+              <tr><td><strong>冷启动圈层选错</strong></td><td><span class="pill amber">中</span></td><td>Phase 0 完成圈层普查（字段库+主催访谈）再下注；单圈层验证成功前不扩圈</td></tr>
+              <tr><td><strong>大厂入场</strong>（如 miniMax/字节做同类工具）</td><td><span class="pill amber">中</span></td><td>大厂的激励结构决定它们必然做消费侧（MAU×广告）；治理侧+反 AI 信任资产与其商业模式互斥</td></tr>
+              <tr><td><strong>版权与社群治理事件</strong></td><td><span class="pill amber">中</span></td><td>授权链条、举报/权限/拉黑机制前置设计；AI 政策公示制度本身就是信任缓冲</td></tr>
+              <tr><td><strong>参与者侧增长慢</strong></td><td><span class="pill blue">低</span></td><td>需求溢出已被截图证据验证；瓶颈在供给侧，供给侧被解放会自然释放需求</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 结尾 -->
+      <section class="section" id="closing">
+        <div class="thesis" style="text-align:center;padding:3rem 2rem">
+          <h3 style="font-size:2.2rem">不是 AI 替你创作，而是 AI 被你的世界观驯化。</h3>
+          <p>Atlas · Reverse / 联系：[待填]</p>
+          <p style="font-size:.85rem;color:#999">本商业计划书基于《Atlas 合并报告：市场证伪 × Reverse 产品定位》（2026-07-23）及 OC Atlas Demo 编制，含示例假设，仅供沟通使用。</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>Atlas Business Plan · Confidential / Generated 2026-07-23</div>
+      <div><a href="#exec">Back to top</a></div>
+    </div>
+  </footer>
+</body>
+</html>

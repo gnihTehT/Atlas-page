@@ -1,0 +1,1 @@
+import{n as e}from"./mouse.C6cr_Sjx.js";typeof window<`u`&&window.addEventListener(`mousemove`,t=>{e(t.clientX,t.clientY)});

@@ -1,0 +1,268 @@
+/**
+ * Antalytics loader for Webflow-served claude.com and anthropic.com pages.
+ *
+ * Webflow pages run Segment via webflow-privacy-banner.js but have no
+ * first-party Event Logging feed, so they're invisible to the
+ * product_analytics_event BigQuery table that replaces Segment. This script
+ * gives them the same antalytics feed the Next.js pages have
+ * (lib/antalytics.ts), with identical identity and consent semantics.
+ *
+ * Mirroring: a Segment source middleware (registered on the snippet's
+ * pre-load queue, so no early event is missed) replays every track/page
+ * call Segment processes into antalytics — exact event-name parity with
+ * the Segment feed (anthropicdotcom.* / claudecom.*) by construction,
+ * including calls added to webflow-custom-tracking.js later. Mirrored
+ * events carry _dual_fire so BQ rollups that union with Segment can filter
+ * the duplicates (claude.ai convention). Events that arrive before the SDK
+ * is consented+loaded buffer locally (capped) and drain on init.
+ *
+ * Loaded by each site's webflow-privacy-banner.js (claude-com and website
+ * repos); guards its own re-execution, so a stray manual tag is harmless.
+ *
+ * Consent: GPC is a hard deny. Otherwise the gate reads the banner's
+ * published effective verdict (window.__anthropicEffectiveConsent — cookie
+ * OR regional default, the same verdict Segment loads under), falling back
+ * to the raw cookie where an older banner runs; every event is re-checked
+ * by the consent-gate plugin. The middleware only ever sees events Segment
+ * itself processed, which the privacy banner already consent-gates.
+ */
+;(function () {
+  'use strict'
+
+  if (window.__antalyticsWebflowLoader) return
+  window.__antalyticsWebflowLoader = true
+
+  var SDK_URL = 'https://assets.claude.ai/sdk/antalytics/latest.umd.js'
+  // service_name distinguishes the two Webflow properties in BQ; the
+  // anonymous-ID cookie domain must match each site's own eTLD+1 so we
+  // adopt the same ajs_anonymous_id Segment uses there (cross-domain joins
+  // to claude.ai ride the /redirect/<aid>/ stitch, as with Segment).
+  var HOST_CONFIG = {
+    'claude.com': {serviceName: 'claude_com', cookieDomain: '.claude.com'},
+    'www.claude.com': {serviceName: 'claude_com', cookieDomain: '.claude.com'},
+    'anthropic.com': {serviceName: 'anthropic_com', cookieDomain: '.anthropic.com'},
+    'www.anthropic.com': {serviceName: 'anthropic_com', cookieDomain: '.anthropic.com'},
+  }
+  // Events mirrored before the SDK is ready; a bounce-length visit fires a
+  // handful, so a small cap bounds memory without losing real traffic.
+  var MAX_BUFFER = 25
+
+  function hasAnalyticsConsent() {
+    try {
+      if (navigator.globalPrivacyControl) return false
+      // Cookie first: it is the shared, live source of truth (another tab's
+      // revoke lands here immediately). The banner's published verdict only
+      // fills the no-cookie case — implied consent in opt-out regions never
+      // writes a cookie, so the cookie alone misses the very traffic
+      // Segment fires for.
+      var m = document.cookie.match(/(?:^|;\s*)anthropic-consent-preferences=([^;]+)/)
+      if (m) return JSON.parse(decodeURIComponent(m[1])).analytics === true
+      var v = window.__anthropicEffectiveConsent
+      if (v && typeof v.analytics === 'boolean') return v.analytics === true
+      return false
+    } catch (_) {
+      return false
+    }
+  }
+
+  var ready = false
+  var buffer = []
+
+  function deliver(call) {
+    var antalytics = window.antalytics
+    if (!antalytics) return
+    if (call.type === 'page') {
+      var props = call.properties
+      // search exists only to feed canonical_search (MTECH-867): the SDK's
+      // page() auto-fills url/path/referrer but not search. Send it only to
+      // bundles that ship the canonical plugin; that same generation's PII
+      // scrub covers the search field, and older bundles have no use for a
+      // raw query string. Checked here, not in the mirror: plugin presence
+      // is only knowable once the SDK has loaded, after buffering. Reading
+      // location at delivery time is safe because Webflow pages are full
+      // page loads, so the URL cannot change between mirror and drain.
+      if (antalytics.canonicalUriPropertiesPlugin && window.location.search) {
+        props = {}
+        for (var k in call.properties) props[k] = call.properties[k]
+        props.search = window.location.search
+      }
+      antalytics.page(undefined, props)
+    } else {
+      antalytics.track(call.event, call.properties)
+    }
+  }
+
+  function mirror(call) {
+    if (ready) {
+      deliver(call)
+    } else if (buffer.length < MAX_BUFFER) {
+      buffer.push(call)
+    }
+  }
+
+  // Register on the Segment snippet's pre-load queue so the mirror sees
+  // every event from the first one on — including the initial page() that
+  // races the SDK download. Only events Segment processes reach middleware,
+  // so this inherits the banner's consent gating.
+  //
+  // The privacy banner creates the snippet stub inside its DOMContentLoaded
+  // handler, after an awaited consent-region fetch — usually AFTER this
+  // script evaluates — so installation must retry until the stub exists.
+  var installed = false
+  function installMiddleware() {
+    if (installed) return true
+    var analytics = window.analytics
+    if (!analytics || typeof analytics.addSourceMiddleware !== 'function') return false
+    installed = true
+    analytics.addSourceMiddleware(function (ctx) {
+      try {
+        var o = ctx.payload && ctx.payload.obj
+        if (o && o.type === 'track' && o.event) {
+          var props = {}
+          var source = o.properties || {}
+          for (var k in source) props[k] = source[k]
+          props._dual_fire = true
+          mirror({type: 'track', event: o.event, properties: props})
+        } else if (o && o.type === 'page') {
+          mirror({
+            type: 'page',
+            properties: {
+              url: window.location.href,
+              path: window.location.pathname,
+              // search is added in deliver(), gated on the SDK bundle
+              // shipping the canonical plugin.
+              referrer: document.referrer || undefined,
+              _dual_fire: true,
+            },
+          })
+        }
+      } catch (_) {
+        /* never break Segment's pipeline */
+      }
+      ctx.next(ctx.payload)
+    })
+    return true
+  }
+
+  if (!installMiddleware()) {
+    // The stub can appear any time after the banner's consent fetch
+    // resolves; poll briefly and give up quietly (no Segment on the page →
+    // no antalytics feed either, keeping ad-blocker populations
+    // apples-to-apples across the two pipelines — see docs/tracking.md).
+    var attempts = 0
+    var poll = setInterval(function () {
+      if (installMiddleware() || ++attempts >= 120) clearInterval(poll)
+    }, 250)
+  }
+
+  var loading = false
+  function loadSdk() {
+    // `ready` (not window.antalytics) is the initialized check: a revoke
+    // while the SDK script was in flight leaves the UMD global set but
+    // uninitialized, and a later re-grant must still be able to init.
+    if (loading || ready || !hasAnalyticsConsent()) return
+    if (window.antalytics) {
+      start()
+      return
+    }
+    loading = true
+    // Script source is the hardcoded first-party constant above (CI-managed
+    // bucket, mutable latest pointer — SRI would break SDK publishes; same
+    // posture as lib/antalytics.ts and webflow-privacy-banner.js).
+    // nosemgrep: create-script-element
+    var s = document.createElement('script')
+    s.src = SDK_URL
+    s.async = true
+    s.crossOrigin = 'anonymous'
+    s.referrerPolicy = 'no-referrer'
+    s.onload = start
+    s.onerror = function () {
+      loading = false
+      s.remove()
+    }
+    document.head.appendChild(s)
+  }
+
+  function start() {
+    if (ready) return
+    // Consent may have been revoked while the SDK script was in flight;
+    // init() persists an anonymous-ID cookie, so it must not run post-revoke.
+    if (!hasAnalyticsConsent()) {
+      loading = false
+      return
+    }
+    var antalytics = window.antalytics
+    if (!antalytics) return
+    var host = HOST_CONFIG[window.location.hostname]
+    antalytics.init({
+      serviceName: host ? host.serviceName : 'claude_com',
+      // Any other host (previews, localhost) sends test_mode batches, which
+      // route to the staging BigQuery topic instead of production.
+      testMode: !host,
+      anonymousIdCookie: 'ajs_anonymous_id',
+      anonymousIdCookieDomain: host ? host.cookieDomain : '.claude.com',
+      // Marketing visitors bounce in seconds; send near-immediately
+      // instead of the SDK's long-session defaults (50 events / 5s).
+      flushAt: 3,
+      flushInterval: 500,
+      // Canonical plugin LAST: canonical_* props derive from post-scrub
+      // values, same ordering as the claude.ai provider chain (MTECH-867).
+      // TMP: guard for CDN bundles older than anthropics/apps#63467 —
+      // drop once that bundle has shipped to assets.claude.ai.
+      plugins: [
+        antalytics.createConsentGatePlugin(hasAnalyticsConsent),
+        antalytics.piiScrubPlugin,
+      ].concat(
+        antalytics.canonicalUriPropertiesPlugin ? [antalytics.canonicalUriPropertiesPlugin] : [],
+      ),
+    })
+    ready = true
+    for (var i = 0; i < buffer.length; i++) deliver(buffer[i])
+    buffer = []
+  }
+
+  // Late consent changes: the banner writes the cookie without reloading.
+  // Grant → load the SDK; revoke → clear the persisted anonymous ID and
+  // queued events (parity with forgetAntalyticsIdentity in the Next.js
+  // loader; the per-event consent gate already blocks sends either way).
+  // cookieStore is Chromium-only; other browsers pick the change up on the
+  // next page load.
+  // The banner dispatches this on its initial verdict and on every
+  // preference change (all browsers — unlike cookieStore below, which stays
+  // as a fallback for out-of-band cookie writes on Chromium).
+  if (window.addEventListener) {
+    window.addEventListener('anthropic-consent-updated', function () {
+      try {
+        if (hasAnalyticsConsent()) {
+          loadSdk()
+        } else if (window.antalytics) {
+          window.antalytics.forgetIdentity()
+        }
+      } catch (_) {
+        /* never break the page */
+      }
+    })
+  }
+
+  if (window.cookieStore && window.cookieStore.addEventListener) {
+    window.cookieStore.addEventListener('change', function (e) {
+      try {
+        var changed = (e.changed || []).concat(e.deleted || [])
+        for (var i = 0; i < changed.length; i++) {
+          if (changed[i].name === 'anthropic-consent-preferences') {
+            if (hasAnalyticsConsent()) {
+              loadSdk()
+            } else if (window.antalytics) {
+              window.antalytics.forgetIdentity()
+            }
+            return
+          }
+        }
+      } catch (_) {
+        /* never break the page */
+      }
+    })
+  }
+
+  loadSdk()
+})()

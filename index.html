@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atlas — 原创角色企划的世界基础设施</title>
+  <style>
+    :root {
+      --font-display: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --font-body: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;
+      --font-mono: "SF Mono", "Cascadia Code", "Fira Code", "Consolas", monospace;
+      --gray: #f7f7f7;
+      --gray-medium: #aeaeae;
+      --gray-dark: #0b0b0b;
+      --mint: #4FE0BC;
+      --border-color: #262626;
+      --ease-out: cubic-bezier(.165,.84,.44,1);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{
+      background:var(--gray-dark);color:var(--gray);
+      font-family:var(--font-body);font-size:14px;line-height:1.6;
+      -webkit-font-smoothing:antialiased;overflow-x:hidden;
+    }
+    a{color:inherit;text-decoration:none}
+    img,svg{display:block;max-width:100%}
+
+    /* ── NAV ── */
+    .nav{
+      position:fixed;top:0;left:0;right:0;z-index:100;
+      padding:1.25rem clamp(1rem,5vw,3rem);
+      display:flex;align-items:center;justify-content:space-between;
+      mix-blend-mode:difference;
+    }
+    .nav-logo{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:.9rem;color:#fff;letter-spacing:.06em}
+    .nav-logo svg{width:20px;height:20px}
+    .nav-links{display:flex;gap:2rem;list-style:none;font-size:.8rem;color:rgba(255,255,255,.7)}
+    .nav-links a{transition:color .3s}
+    .nav-links a:hover{color:#fff}
+
+    /* ── CONTAINER ── */
+    .container{width:100%;max-width:1440px;margin:0 auto;padding-inline:clamp(1rem,5vw,3rem);position:relative}
+
+    /* ── HERO ── */
+    .hero{min-height:100vh;position:relative;overflow:hidden}
+    .hero-gif-wrap{
+      position:fixed;inset:clamp(1rem,3vw,3rem);
+      z-index:0;overflow:hidden;border-radius:4px;
+      pointer-events:none;
+    }
+    .hero-bg-gif{width:100%;height:100%;object-fit:contain}
+
+    /* ── ARCHIVE CARD ── */
+    .archive-card{
+      position:relative;z-index:2;
+      background:var(--gray-dark);
+      margin-top:0;
+    }
+    .card-hero{
+      min-height:auto;display:flex;align-items:flex-start;
+      padding-top:clamp(2rem,5vw,4rem);
+      position:relative;
+    }
+    .card-title{
+      font-family:var(--font-display);
+      font-size:clamp(4rem,10vw,10rem);
+      line-height:.78;font-weight:600;text-transform:uppercase;
+      color:var(--gray);letter-spacing:-.02em;text-align:left;
+    }
+    .card-title em{font-style:normal;color:var(--mint)}
+    .atlas-title-svg{height:1.2em;width:auto;vertical-align:baseline;filter:brightness(0) invert(1);margin-left:-.3em}
+    .card-desc{
+      max-width:560px;margin-top:-.5rem;
+      font-size:clamp(.95rem,1.5vw,1.1rem);color:var(--gray-medium);
+    }
+    .card-desc strong{color:var(--gray)}
+    .card-scroll-hint{
+      display:flex;flex-direction:column;align-items:flex-end;gap:.5rem;
+      margin-top:clamp(1rem,3vw,2rem);
+      font-size:.7rem;color:var(--gray-medium);
+      text-transform:uppercase;letter-spacing:.12em;
+    }
+    .scroll-line{width:1px;height:40px;background:rgba(255,255,255,.15);overflow:hidden}
+    .contour-row{display:flex;justify-content:flex-start;align-items:flex-start;margin-top:clamp(3rem,8vw,6rem);transform:translateY(-37.5%)}
+    .contour-wrap{width:clamp(375px,50vw,625px);position:relative}
+    .contour-wrap-right{position:absolute;top:0;right:clamp(1rem,5vw,3rem);width:clamp(500px,65vw,850px)}
+    .seq-mask{position:absolute;bottom:0;width:50%;height:clamp(200px,30vw,400px);pointer-events:none;z-index:2}
+    .seq-mask-left{left:0;background:linear-gradient(to bottom,transparent 0%,var(--gray-dark) 100%)}
+    .seq-mask-right{right:0;background:linear-gradient(to bottom,transparent 0%,var(--gray-dark) 100%)}
+    .contour-canvas{
+      width:100%;height:auto;display:block;
+      border-radius:4px;opacity:.85;pointer-events:none;
+    }
+
+    /* ── MIND MAP ── */
+    .mind-map{position:absolute;inset:15%;z-index:3;pointer-events:none}
+    .mind-map .line-layer{position:absolute;inset:0;width:100%;height:100%}
+    .mind-map .node{position:absolute;pointer-events:auto;will-change:transform}
+    .mind-map .node-inner{width:100%;height:100%}
+    .mind-map .node .box{
+      display:block;width:clamp(80px,11.5vw,114px);height:clamp(80px,11.5vw,114px);
+      object-fit:contain;transition:transform .3s;
+    }
+    .mind-map .node:hover .box{transform:scale(1.05)}
+
+    /* ── SECTION BASE ── */
+    .section{padding:clamp(3rem,8vw,7rem) 0}
+    .section + .section{border-top:1px solid var(--border-color)}
+    .sec-grid{display:grid;grid-template-columns:1fr;gap:1.5rem}
+    @media(min-width:1024px){.sec-grid{grid-template-columns:140px 1fr;gap:clamp(2rem,5vw,4rem)}}
+    .sec-label{font-size:.75rem;font-weight:500;color:var(--gray-medium);text-transform:uppercase;letter-spacing:.1em;padding-top:.3rem}
+    .sec-body{display:flex;flex-direction:column;gap:clamp(2rem,4vw,3.5rem)}
+
+    /* ── TYPOGRAPHY ── */
+    .text-display{font-family:var(--font-display);font-size:clamp(3rem,7vw,7rem);line-height:.82;font-weight:600;text-transform:uppercase;letter-spacing:-.02em;color:var(--gray)}
+    .text-lead{font-size:clamp(1.1rem,2vw,1.5rem);line-height:1.3;font-weight:400;letter-spacing:-.02em;color:var(--gray)}
+    .text-lead.dim{color:var(--gray-medium)}
+
+    /* ── BORDER CARD ── */
+    .card-grid{display:grid;grid-template-columns:1fr;gap:1px;background:var(--border-color);border:1px solid var(--border-color);border-radius:4px;overflow:hidden}
+    @media(min-width:768px){.card-grid.cols-2{grid-template-columns:1fr 1fr}.card-grid.cols-3{grid-template-columns:repeat(3,1fr)}.card-grid.cols-4{grid-template-columns:repeat(4,1fr)}}
+    .card{background:var(--gray-dark);padding:clamp(1.5rem,3vw,2.5rem);display:flex;flex-direction:column;gap:1rem}
+    .card-icon{width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--border-color);border-radius:2px}
+    .card h3{font-size:1.05rem;font-weight:600;color:var(--gray)}
+    .card p{font-size:.875rem;color:var(--gray-medium);line-height:1.6}
+    .card .tag{display:inline-flex;align-self:flex-start;font-size:.7rem;font-weight:600;padding:.2rem .65rem;border:1px solid var(--border-color);border-radius:999px;color:var(--gray-medium);margin-top:auto}
+    .card .tag.green{border-color:rgba(74,158,96,.4);color:var(--mint);background:rgba(74,158,96,.06)}
+
+    /* ── COMPARE TABLE ── */
+    .compare-table{display:grid;grid-template-columns:1fr;gap:1px;background:var(--border-color);border:1px solid var(--border-color);border-radius:4px;overflow:hidden}
+    @media(min-width:768px){.compare-table.cols-2{grid-template-columns:1fr 1fr}}
+    .compare-cell{background:var(--gray-dark);padding:clamp(1.2rem,2vw,2rem)}
+    .compare-cell h4{font-size:1rem;font-weight:600;margin-bottom:.5rem}
+    .compare-cell.dark{background:#141414}
+    .compare-cell ul{margin:.6rem 0 0 1rem;font-size:.85rem;color:var(--gray-medium)}
+    .compare-cell li{margin:.3rem 0}
+
+    /* ── PRICING ── */
+    .price-grid{display:grid;grid-template-columns:1fr;gap:1px;background:var(--border-color);border:1px solid var(--border-color);border-radius:4px;overflow:hidden}
+    @media(min-width:768px){.price-grid.cols-3{grid-template-columns:repeat(3,1fr)}}
+    .price-card{background:var(--gray-dark);padding:clamp(1.5rem,3vw,2.5rem);display:flex;flex-direction:column;gap:1rem;position:relative}
+    .price-card.featured{background:#111}
+    .price-card.featured::before{content:"推荐";position:absolute;top:1rem;right:1rem;font-size:.7rem;font-weight:700;color:var(--mint);border:1px solid rgba(74,158,96,.3);padding:.15rem .6rem;border-radius:999px}
+    .price-name{font-size:1rem;font-weight:600;color:var(--gray)}
+    .price-desc{font-size:.8rem;color:var(--gray-medium)}
+    .price-amount{font-family:var(--font-display);font-size:2.5rem;color:var(--gray);line-height:1}
+    .price-period{font-size:.75rem;color:var(--gray-medium)}
+    .price-features{list-style:none;font-size:.82rem;color:var(--gray-medium);flex:1}
+    .price-features li{padding:.4rem 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;align-items:center;gap:.4rem}
+    .price-features li:last-child{border-bottom:none}
+    .price-btn{width:100%;padding:.75rem;text-align:center;font-size:.85rem;font-weight:600;cursor:pointer;border:1px solid var(--border-color);background:transparent;color:var(--gray);border-radius:2px;transition:all .3s}
+    .price-btn:hover{background:var(--gray);color:var(--gray-dark);border-color:var(--gray)}
+    .price-btn.solid{background:var(--mint);color:#fff;border-color:var(--mint)}
+    .price-btn.solid:hover{background:#3a8a50}
+
+    /* ── FLOW STRIP ── */
+    .flow-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--border-color);border:1px solid var(--border-color);border-radius:4px;overflow:hidden}
+    @media(min-width:768px){.flow-strip.cols-4{grid-template-columns:repeat(4,1fr)}}
+    .flow-step{background:var(--gray-dark);padding:clamp(1rem,2vw,1.8rem);text-align:center}
+    .flow-num{font-family:var(--font-display);font-size:2rem;color:var(--mint);line-height:1;margin-bottom:.5rem}
+    .flow-step h4{font-size:.9rem;font-weight:600;color:var(--gray);margin-bottom:.3rem}
+    .flow-step p{font-size:.78rem;color:var(--gray-medium);line-height:1.5}
+
+    /* ── USER ROW ── */
+    .user-row{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--border-color);border:1px solid var(--border-color);border-radius:4px;overflow:hidden}
+    @media(min-width:768px){.user-row.cols-4{grid-template-columns:repeat(4,1fr)}}
+    .user-cell{background:var(--gray-dark);padding:clamp(1.2rem,2vw,2rem);display:flex;flex-direction:column;align-items:center;text-align:center;gap:.6rem}
+    .user-avatar{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;font-weight:800}
+    .user-avatar.mint{background:rgba(74,158,96,.15);color:var(--mint)}
+    .user-avatar.blue{background:rgba(80,140,220,.12);color:#6aa8e8}
+    .user-avatar.amber{background:rgba(200,150,60,.12);color:#c8963c}
+    .user-avatar.slate{background:rgba(160,160,160,.1);color:#a0a0a0}
+    .user-cell h4{font-size:.95rem;font-weight:600;color:var(--gray)}
+    .user-cell p{font-size:.8rem;color:var(--gray-medium);line-height:1.5}
+
+    /* ── BANNER ── */
+    .banner{background:var(--gray-dark);border:1px solid var(--border-color);border-radius:4px;padding:clamp(2rem,5vw,4rem);text-align:center;position:relative;overflow:hidden}
+    .banner::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%, rgba(74,158,96,.08) 0%, transparent 60%);pointer-events:none}
+    .banner .text-display{font-size:clamp(2rem,5vw,4.5rem);position:relative;z-index:1}
+    .banner p{position:relative;z-index:1;margin-top:1rem;color:var(--gray-medium);font-size:1.05rem}
+
+    /* ── CONTACT ── */
+    .contact-block{padding:clamp(4rem,10vw,8rem) 0 clamp(2rem,5vw,4rem);text-align:center;position:relative;overflow:hidden}
+    .hand{
+      position:absolute;top:50%;transform:translateY(-50%);
+      width:42%;height:auto;pointer-events:none;
+    }
+    .hand-left{left:2rem;top:50%;transform-origin:bottom left}
+    .hand-right{right:2rem;top:9rem;transform:translateY(-50%) scale(1.15);transform-origin:bottom right}
+    .contact-link{display:inline-flex;font-family:var(--font-display);font-size:clamp(2.5rem,6vw,5.5rem);line-height:.85;text-transform:uppercase;color:var(--gray);cursor:pointer;position:relative;transition:color .6s,text-shadow .6s}
+    .contact-link:hover{color:#fff;text-shadow:0 0 60px rgba(255,255,255,.9),0 0 120px rgba(255,255,255,.6),0 0 200px rgba(255,255,255,.4)}
+    .contact-sub{font-size:.85rem;color:var(--gray-medium);margin-top:1.5rem}
+
+    /* ── FOOTER ── */
+    .site-footer{border-top:1px solid var(--border-color);padding:1.5rem clamp(1rem,5vw,3rem);display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;font-size:.75rem;color:var(--gray-medium)}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:640px){.nav-links{display:none}}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="#" class="nav-logo"><img src="Atlas.svg" alt="Atlas" style="height:44px;width:auto;filter:brightness(0) invert(1)" /></a>
+  <ul class="nav-links">
+    <li><a href="#product">产品</a></li>
+    <li><a href="#ai">AI 策略</a></li>
+    <li><a href="#users">用户</a></li>
+    <li><a href="#pricing">定价</a></li>
+    <li><a href="#ecosystem">生态</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="hero">
+  <div class="hero-gif-wrap"><img src="ATLAS.GIF" alt="Atlas" class="hero-bg-gif" /></div>
+</header>
+
+<!-- ARCHIVE CARD -->
+<main class="archive-card" id="archive-card">
+
+<!-- CARD HERO -->
+<section class="card-hero" id="card-hero">
+  <div class="container">
+    <h1 class="card-title gsap-reveal"><img src="Atlas.svg" alt="Atlas" class="atlas-title-svg" /></h1>
+    <p class="card-desc gsap-reveal">
+      ATLAS 是一个面向 <strong>世界观企划、OC 共创与长期内容沉淀</strong>——的创作协作平台。它以“企划世界”为基本单位，将世界设定、地图、角色、关系、活动、互动作品与参与记录组织在同一套系统中。
+
+    </p>
+    <div class="card-scroll-hint gsap-reveal">
+      <span>探索 Atlas</span>
+      <div class="scroll-line"></div>
+    </div>
+    <div class="contour-row">
+      <div class="contour-wrap" id="contour-wrap">
+        <canvas class="contour-canvas" id="contour-canvas"></canvas>
+      </div>
+    </div>
+    <div class="contour-wrap-right" id="contour-wrap-r">
+      <canvas class="contour-canvas" id="contour-canvas-r"></canvas>
+    </div>
+    <div class="mind-map" id="mind-map">
+      <svg class="line-layer" id="line-layer"></svg>
+    </div>
+    <div class="seq-mask seq-mask-left"></div>
+    <div class="seq-mask seq-mask-right"></div>
+  </div>
+</section>
+
+<!-- PHILOSOPHY -->
+<section class="section" id="product" style="transform:translateY(-15%)">
+  <div class="container">
+    <div class="sec-grid">
+      <div class="sec-label gsap-reveal">理念</div>
+      <div class="sec-body">
+        <p class="text-lead gsap-reveal">Clerk, not Author.</p>
+        <p class="text-lead dim gsap-reveal">AI 负责整理、检索、校对与协作，真正的创意、判断与版权始终属于创作者。</p>
+        <div class="card-grid cols-2 gsap-reveal">
+          <div class="card">
+            <div class="card-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" stroke="var(--gray)" fill="none"/><rect x="6" y="6" width="3" height="3" fill="var(--mint)"/><rect x="11" y="6" width="3" height="3" fill="var(--mint)"/><rect x="6" y="11" width="3" height="3" fill="var(--mint)"/><rect x="11" y="11" width="3" height="3" fill="var(--mint)"/></svg></div>
+            <h3>企划全生命周期容器</h3>
+            <p>从发起、招募、审核到建造、共创、归档——覆盖企划从诞生到沉淀的完整链路。不只是管理世界资料，更管理一个世界如何被一群人共同进入、改变和记住。</p>
+            <span class="tag green">核心产品</span>
+          </div>
+          <div class="card">
+            <div class="card-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="var(--gray)" fill="none"/><path d="M10 4v6l4 4" stroke="var(--mint)" stroke-width="1.5"/></svg></div>
+            <h3>供给侧的信任资产</h3>
+            <p>图片生成能力全局默认关闭，由主催按企划配置AI政策并公示。在反AI情绪真实的社群里，克制不是功能缺失——是获客卖点，是越沉淀越值钱的信任资产。</p>
+            <span class="tag">差异化壁垒</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIFECYCLE -->
+<section class="section" id="lifecycle" style="transform:translateY(-25%)">
+  <div class="container">
+    <div class="sec-grid">
+      <div class="sec-label gsap-reveal">全生命周期</div>
+      <div class="sec-body">
+        <p class="text-lead gsap-reveal">八大阶段，从发起到沉淀无缝衔接。</p>
+        <div class="flow-strip cols-4 gsap-reveal">
+          <div class="flow-step"><div class="flow-num">01</div><h4>发起</h4><p>模板创建画企/文企/混合企，设定规则与AI政策</p></div>
+          <div class="flow-step"><div class="flow-num">02</div><h4>招募</h4><p>公开页+预热订阅+名额+候补，告别转发求人</p></div>
+          <div class="flow-step"><div class="flow-num">03</div><h4>审核</h4><p>结构化报名+主催批量审核台，替代QQ私聊</p></div>
+          <div class="flow-step"><div class="flow-num">04</div><h4>建造</h4><p>Wiki条目+World Canvas，地点/角色/组织/事件互为节点</p></div>
+          <div class="flow-step"><div class="flow-num">05</div><h4>共创</h4><p>角色进入地点、参与Live Event、建立双方确认的关系</p></div>
+          <div class="flow-step"><div class="flow-num">06</div><h4>版本</h4><p>GitHub式修改提案与采纳，设定变更有来源、可回滚</p></div>
+          <div class="flow-step"><div class="flow-num">07</div><h4>归档</h4><p>结企自动生成公开档案：作品展、角色人生、时间线、贡献者</p></div>
+          <div class="flow-step"><div class="flow-num">08</div><h4>沉淀</h4><p>贡献链记录"谁和谁共同建造过什么"，创作者资产证明</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI STRATEGY -->
+<section class="section" id="ai" style="transform:translateY(-20%)">
+  <div class="container">
+    <div class="sec-grid">
+      <div class="sec-label gsap-reveal">AI 策略</div>
+      <div class="sec-body">
+        <p class="text-lead gsap-reveal">在AI被大量滥用的当下，Atlas选择克制</p>
+        <div class="compare-table cols-2 gsap-reveal">
+          <div class="compare-cell"><h4 style="color:var(--mint)">✓ AI 做什么</h4><ul><li><strong>档案员</strong>：整理企划书结构，提取规则/时间线/字段</li><li><strong>校对员</strong>：检查设定矛盾、引用缺失、时间线冲突</li><li><strong>书记员</strong>：总结事件记录、生成版本变更与结企纪要</li><li><strong>草稿助手</strong>：基于已有设定生成NPC/公告草案</li><li><strong>检索工具</strong>：查找设定、历史版本、授权状态</li></ul></div>
+          <div class="compare-cell dark"><h4 style="color:#e0554a">✕ AI 不做什么（红线）</h4><ul><li>不自动覆盖正式设定，不替代审核组判断</li><li>不一键生成完整角色默认参企</li><li>不裁决角色关系、剧情结果、设定归属</li><li>图片生成能力<strong>全局默认关闭</strong></li><li>创作者内容默认不用于训练、不再分发</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USERS -->
+<section class="section" id="users">
+  <div class="container">
+    <div class="sec-grid">
+      <div class="sec-label gsap-reveal">用户</div>
+      <div class="sec-body">
+        <p class="text-lead gsap-reveal">Atlas关注着每一簇因创作而生的火苗</p>
+        <div class="user-row cols-4 gsap-reveal">
+          <div class="user-cell"><div class="user-avatar mint">主</div><h4>主催 / 企主</h4><p>首要 ICP。从"一个人扛全部"到"有结构、有助手、有归档"。</p><span class="tag green">付费主体</span></div>
+          <div class="user-cell"><div class="user-avatar blue">参</div><h4>参与者</h4><p>OC真正活在世界里：地点、关系、事件、贡献全部留痕。</p><span class="tag">增长侧</span></div>
+          <div class="user-cell"><div class="user-avatar amber">审</div><h4>设定/审核组</h4><p>隐形劳动首次可见：版本、结算、冲突调解全部留名。</p><span class="tag">协作侧</span></div>
+          <div class="user-cell"><div class="user-avatar slate">观</div><h4>观众</h4><p>浏览公开企划与结企档案，下一期转化为参与者。</p><span class="tag">传播侧</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="sec-grid">
+      <div class="sec-label gsap-reveal">定价</div>
+      <div class="sec-body">
+        <p class="text-lead gsap-reveal">选择与您的世界共同成长的方案</p>
+        <div class="price-grid cols-3 gsap-reveal">
+          <div class="price-card"><div class="price-name">Base</div><div class="price-desc">非专业创作者 / OC 整理 / 跑团设定</div><div class="price-amount">免费</div><div class="price-period">基础功能完整可用</div><ul class="price-features"><li><span style="color:var(--mint)">—</span> 无限世界设定、角色、地图与 Wiki</li><li><span style="color:var(--mint)">—</span> 5 个公开企划</li><li><span style="color:var(--mint)">—</span> World Canvas 基础版</li><li><span style="color:var(--mint)">—</span> 结企档案基础版</li><li><span style="color:var(--mint)">—</span> 社区参与与作品发布</li><li style="color:var(--gray-medium)"></li></ul><button class="price-btn">开始使用</button></div>
+          <div class="price-card featured"><div class="price-name">Pro</div><div class="price-desc">资深主催 / 多企划管理 / AI 辅助创作</div><div class="price-amount">¥28<span style="font-size:.8rem;font-weight:400;color:var(--gray-medium)">/月</span></div><div class="price-period">年付 ¥280 省两个月</div><ul class="price-features"><li><span style="color:var(--mint)">—</span> 5 个同时进行企划</li><li><span style="color:var(--mint)">—</span> 更大成员容量</li><li><span style="color:var(--mint)">—</span> AI 档案员（整理设定）</li><li><span style="color:var(--mint)">—</span> AI 校对员（一致性检查）</li><li><span style="color:var(--mint)">—</span> AI 世界助手（关系、时间线整理）</li><li><span style="color:var(--mint)">—</span> 高级审核台</li><li><span style="color:var(--mint)">—</span> 完整版本历史</li></ul><button class="price-btn solid">订阅 Pro</button></div>
+          <div class="price-card"><div class="price-name">Ultra</div><div class="price-desc">专业编剧 / 游戏策划 / 小说作家</div><div class="price-amount">¥48<span style="font-size:.8rem;font-weight:400;color:var(--gray-medium)">/月</span></div><div class="price-period">年付 ¥480 省两个月</div><ul class="price-features"><li><span style="color:var(--mint)">—</span> 无限公开 / 私密企划</li><li><span style="color:var(--mint)">—</span> 多人设定组协作</li><li><span style="color:var(--mint)">—</span> 全部 AI Agent 解锁</li><li><span style="color:var(--mint)">—</span> AI NPC 与剧情推演</li><li><span style="color:var(--mint)">—</span> 自定义工作流</li><li><span style="color:var(--mint)">—</span> 插件市场优先接入</li><li><span style="color:var(--mint)">—</span> API 与自动化能力</li><li><span style="color:var(--mint)">—</span> 精装版结企档案导出</li></ul><button class="price-btn">订阅 Ultra</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ECOSYSTEM -->
+<section class="section" id="ecosystem">
+  <div class="container">
+    <div class="sec-grid">
+      <div class="sec-label gsap-reveal">生态</div>
+      <div class="sec-body">
+        <p class="text-lead gsap-reveal">创作者们的伊甸园</p>
+        <div class="card-grid cols-2 gsap-reveal">
+          <div class="card"><div class="card-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" stroke="var(--gray)" fill="none"/><path d="M7 8l3 3 3-3" stroke="var(--mint)" stroke-width="1.2"/></svg></div><h3>素材与模板市场</h3><p>地图、规则模板、世界组件、视觉主题的交易市场。创作者上传，平台审核授权链，抽成15–20%。</p></div>
+          <div class="card"><div class="card-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" stroke="var(--gray)" fill="none"/><rect x="7" y="7" width="6" height="6" stroke="var(--mint)" fill="rgba(74,158,96,.1)"/></svg></div><h3>开放插件市场</h3><p>技术人士可以定制化使用体验、售卖自己的插件。自由开放的生态，让 Atlas 成为创作者的第二大脑。</p></div>
+          <div class="card"><div class="card-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><polygon points="10,3 14,8 13,8 13,14 14,14 10,19 6,14 7,14 7,8 6,8" stroke="var(--gray)" fill="none"/><circle cx="10" cy="10" r="2" fill="var(--mint)"/></svg></div><h3>GameJam 孵化计划</h3><p>为专业人士准备类GameJam活动，对优秀作品进行孵化——成为游戏、小说、影视等完整作品。从结企档案走向IP变现。</p></div>
+          <div class="card"><div class="card-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="var(--gray)" fill="none"/><circle cx="7" cy="9" r="1.5" fill="var(--mint)"/><circle cx="13" cy="9" r="1.5" fill="var(--mint)"/><path d="M7 13c1.5 1.5 4.5 1.5 6 0" stroke="var(--mint)" stroke-width="1"/></svg></div><h3>主题创作活动</h3><p>定期举办主题活动：企划传送门（跨企划设定联动）、艺术对战——让不同世界的创作者碰撞出新可能。</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOAT -->
+<section class="section" id="moat">
+  <div class="container">
+    <div class="sec-grid">
+      <div class="sec-label gsap-reveal">壁垒</div>
+      <div class="sec-body">
+        <p class="text-lead gsap-reveal">三条护城河：随时间加深，不随模型贬值</p>
+        <div class="card-grid cols-3 gsap-reveal">
+          <div class="card"><div class="card-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" stroke="var(--mint)" fill="rgba(74,158,96,.1)"/><rect x="11" y="2" width="7" height="7" stroke="var(--gray)" fill="none"/><rect x="2" y="11" width="7" height="7" stroke="var(--gray)" fill="none"/><rect x="11" y="11" width="7" height="7" stroke="var(--mint)" fill="rgba(74,158,96,.1)"/></svg></div><h3>领域语义深度</h3><p>角色归属、企划审核、事件结算、AI政策是原生领域对象，不是通用卡片的改名。通用工具要追上需要重做整个数据模型。</p></div>
+          <div class="card"><div class="card-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="7" cy="7" r="3" stroke="var(--gray)" fill="none"/><circle cx="13" cy="13" r="3" stroke="var(--mint)" fill="rgba(74,158,96,.1)"/><line x1="9" y1="9" x2="11" y2="11" stroke="var(--gray)"/></svg></div><h3>贡献链网络效应</h3><p>每个结企档案都是不可迁移的共同记忆。创作者的关系网与贡献记录沉淀得越久，迁移成本越高。</p></div>
+          <div class="card"><div class="card-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L12.5 7.5 18 8.5l-4 4 1 5.5-5-2.8L5 18l1-5.5-4-4 5.5-1L10 2z" stroke="var(--mint)" fill="rgba(74,158,96,.1)"/></svg></div><h3>AI 克制信任资产</h3><p>在反AI情绪真实的社群里，信任是最难复制的资产。文生图产品每扩张一步都在积累敌意，我们每扩张一步都在积累信任。</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-block gsap-reveal">
+  <img src="Hands/Left.PNG" alt="" class="hand hand-left" />
+  <a class="contact-link" href="atlas-video.html">开始创造</a>
+  <img src="Hands/right.PNG" alt="" class="hand hand-right" />
+  <p class="contact-sub">Atlas — 原创角色企划的世界基础设施</p>
+</section>
+
+</main><!-- /archive-card -->
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div>Atlas ©2026</div>
+  <div>Reverse / Structured / Authored / Living Archive / Non-extractive</div>
+</footer>
+
+<!-- GSAP + ScrollTrigger -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  // ── Hero GIF Parallax ──
+  gsap.to('.hero-gif-wrap', {
+    yPercent: -30,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: '#hero',
+      start: 'top top',
+      end: 'bottom top',
+      scrub: 1
+    }
+  });
+
+  // ── Card-hero content reveal ──
+  gsap.utils.toArray('.gsap-reveal').forEach(el => {
+    gsap.fromTo(el, {y:40, opacity:0}, {
+      y:0, opacity:1, duration:1, ease:'power2.out',
+      scrollTrigger:{trigger:el, start:'top 85%', toggleActions:'play none none none'}
+    });
+  });
+
+  // ── PNG sequence: preload all → scroll-scrubbed ──
+  (function(){
+    const canvas = document.getElementById('contour-canvas');
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const imgs = [];
+    let total = 0;
+
+    // Phase 1: preload every frame ONCE
+    function loadFrame(n){
+      const img = new Image();
+      img.onload = function(){
+        imgs[n - 1] = img;
+        total++;
+        loadFrame(n + 1);
+      };
+      img.onerror = function(){
+        if(total > 0) startScrub();
+      };
+      img.src = 'PNGSequence/' + String(n).padStart(2, '0') + '.PNG';
+    }
+
+    // Phase 2: wire ScrollTrigger (runs after preload done)
+    function startScrub(){
+      canvas.width = imgs[0].naturalWidth;
+      canvas.height = imgs[0].naturalHeight;
+      ctx.drawImage(imgs[0], 0, 0);
+
+      ScrollTrigger.create({
+        trigger: '#card-hero',
+        start: 'top 80%',
+        end: '+=100%',
+        scrub: true,
+        onUpdate: function(self){
+          const idx = Math.min(Math.floor(self.progress * total), total - 1);
+          ctx.drawImage(imgs[idx], 0, 0);
+        }
+      });
+    }
+
+    loadFrame(1);
+  })();
+
+  // ── Right PNG sequence (Sequence/) ──
+  (function(){
+    const canvas = document.getElementById('contour-canvas-r');
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const imgs = [];
+    let total = 0;
+    function loadFrame(n){
+      const img = new Image();
+      img.onload = function(){ imgs[n-1] = img; total++; loadFrame(n+1); };
+      img.onerror = function(){ if(total > 0) startScrub(); };
+      img.src = 'Sequence/' + String(n).padStart(2, '0') + '.PNG';
+    }
+    function startScrub(){
+      canvas.width = imgs[0].naturalWidth;
+      canvas.height = imgs[0].naturalHeight;
+      ctx.drawImage(imgs[0], 0, 0);
+      // Stretch to match left canvas bottom
+      const leftCanvas = document.getElementById('contour-canvas');
+      if(leftCanvas){
+        const lr = leftCanvas.getBoundingClientRect();
+        const tr = canvas.getBoundingClientRect();
+        canvas.style.height = (lr.bottom - tr.top) + 'px';
+      }
+      ScrollTrigger.create({
+        trigger: '#card-hero',
+        start: 'top 80%',
+        end: '+=100%',
+        scrub: true,
+        onUpdate: function(self){
+          const idx = Math.min(Math.floor(self.progress * total), total - 1);
+          ctx.drawImage(imgs[idx], 0, 0, canvas.width, canvas.height);
+        }
+      });
+    }
+    loadFrame(1);
+  })();
+
+  // ── Mind Map: node network ──
+  (function(){
+    const section = document.getElementById('mind-map');
+    const svg = document.getElementById('line-layer');
+    if(!section || !svg) return;
+
+    // Node config: { id, src, top%, left%, speed, phase, size }
+    const configs = [
+      {id:'b', src:'star.GIF', top:2, left:82, spd:2.8, phase:1.2, sz:52},
+      {id:'c', src:'star.GIF', top:45, left:3, spd:4.1, phase:2.5, sz:68},
+      {id:'d', src:'star.GIF', top:38, left:92, spd:3.2, phase:.8, sz:57},
+      {id:'e', src:'star.GIF', top:78, left:7, spd:3.8, phase:1.7, sz:49},
+      {id:'f', src:'star.GIF', top:68, left:85, spd:2.5, phase:3.1, sz:65},
+      {id:'g', src:'star.GIF', top:65, left:94, spd:3.0, phase:1.0, sz:55},
+      {id:'h', src:'star.GIF', top:65, left:42, spd:3.6, phase:.3, sz:60},
+    ];
+    // Edge pairs: which nodes connect
+    const edges = [];
+
+    const nodes = [];
+    const NS = 'http://www.w3.org/2000/svg';
+
+    // Create nodes
+    configs.forEach(cfg => {
+      const el = document.createElement('div');
+      el.className = 'node';
+      el.id = 'node-'+cfg.id;
+      el.innerHTML = '<div class="node-inner"><img class="box" src="avator.png" alt="" /></div>';
+      el.style.top = cfg.top+'%'; el.style.left = cfg.left+'%';
+      el.style.width = cfg.sz+'px'; el.style.height = cfg.sz+'px';
+      el.style.transform = 'translate(-50%,-50%)';
+      section.appendChild(el);
+      nodes.push({el, id:cfg.id, cfg, ox:0, oy:0});
+    });
+
+    // Create SVG lines
+    edges.forEach(([a,b]) => {
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('stroke', '#fff');
+      line.setAttribute('stroke-width', '1');
+      line.setAttribute('stroke-dasharray', '4,4');
+      svg.appendChild(line);
+    });
+
+    // Calculate distance from center node 'h' for stagger
+    const centerCfg = configs.find(c => c.id === 'h');
+    configs.forEach(c => {
+      c.dist = Math.sqrt(Math.pow(c.left - centerCfg.left, 2) + Math.pow(c.top - centerCfg.top, 2));
+    });
+    const maxDist = Math.max(...configs.map(c => c.dist));
+
+    // CSS float keyframes (on inner wrapper, translateY only)
+    const style = document.createElement('style');
+    style.textContent = configs.map(c =>
+      '@keyframes float-'+c.id+'{0%,100%{transform:translateY(0px)}50%{transform:translateY('+(-8-Math.random()*10)+'px)}}'+
+      '#node-'+c.id+' .node-inner{animation:float-'+c.id+' '+c.spd+'s ease-in-out infinite;animation-delay:-'+c.phase+'s}'
+    ).join('\n');
+    document.head.appendChild(style);
+
+    // Update line positions
+    function updateLines(){
+      edges.forEach(([a,b], i) => {
+        const na = document.getElementById('node-'+a);
+        const nb = document.getElementById('node-'+b);
+        if(!na || !nb) return;
+        const ra = na.getBoundingClientRect();
+        const rb = nb.getBoundingClientRect();
+        const sr = section.getBoundingClientRect();
+        const line = svg.children[i];
+        // Account for CSS transform offset (getBoundingClientRect ignores transforms)
+        const oya = na._hoverOffset || 0;
+        const oyb = nb._hoverOffset || 0;
+        line.setAttribute('x1', ra.left+ra.width/2 - sr.left);
+        line.setAttribute('y1', ra.top+ra.height/2 - sr.top + oya);
+        line.setAttribute('x2', rb.left+rb.width/2 - sr.left);
+        line.setAttribute('y2', rb.top+rb.height/2 - sr.top + oyb);
+      });
+    }
+
+    // Set initial: hidden
+    nodes.forEach(n => {
+      n.el.style.opacity = '0';
+      n.el._hoverOffset = 0;
+      // Hover: move node up + update lines
+      n.el.addEventListener('mouseenter', () => {
+        n.el._hoverOffset = -8;
+        n.el.style.transform = 'translate(-50%, calc(-50% - 8px))';
+        updateLines();
+      });
+      n.el.addEventListener('mouseleave', () => {
+        n.el._hoverOffset = 0;
+        n.el.style.transform = 'translate(-50%, -50%)';
+        updateLines();
+      });
+    });
+
+    // Reveal on scroll into view: center first, outward stagger (fade only)
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 80%',
+      onEnter: () => {
+        const sorted = [...nodes].sort((a,b) => a.cfg.dist - b.cfg.dist);
+        sorted.forEach((n, i) => {
+          gsap.to(n.el, {
+            opacity: 1,
+            duration: 1,
+            delay: .1 + i * .12,
+            ease: 'power3.out',
+            overwrite: 'auto'
+          });
+        });
+        // Refresh lines after all nodes revealed
+        gsap.delayedCall(.1 + sorted.length * .12 + 1, updateLines);
+      }
+    });
+
+    updateLines();
+    // Resize
+    window.addEventListener('resize', updateLines);
+  })();
+
+  // ── Hands: mirrored arc animation on scroll into view ──
+  const handLeft = document.querySelector('.hand-left');
+  const handRight = document.querySelector('.hand-right');
+  if(handLeft){
+    gsap.set(handLeft, {y:60, rotation:-6, opacity:0, transformOrigin:'bottom left'});
+  }
+  if(handRight){
+    gsap.set(handRight, {y:60, rotation:6, opacity:0, transformOrigin:'bottom right'});
+  }
+  ScrollTrigger.create({
+    trigger: '.contact-block',
+    start: 'top 80%',
+    onEnter: () => {
+      if(handLeft) gsap.to(handLeft, {y:0, rotation:0, opacity:1, duration:1.2, ease:'power2.out'});
+      if(handRight) gsap.to(handRight, {y:0, rotation:0, opacity:1, duration:1.2, ease:'power2.out', delay:.15});
+    }
+  });
+
+  // ── Hands: converge on hover ──
+  const contactLink = document.querySelector('.contact-link');
+  if(contactLink && handLeft && handRight){
+    contactLink.addEventListener('mouseenter', () => {
+      gsap.to(handLeft, {scale:1.04, rotation:-2, duration:.8, ease:'power2.out', overwrite:'auto'});
+      gsap.to(handRight, {rotation:-4, duration:.8, ease:'power2.out', overwrite:'auto'});
+    });
+    contactLink.addEventListener('mouseleave', () => {
+      gsap.to(handLeft, {scale:1, rotation:0, duration:.8, ease:'power2.out', overwrite:'auto'});
+      gsap.to(handRight, {rotation:0, duration:.8, ease:'power2.out', overwrite:'auto'});
+    });
+  }
+</script>
+</body>
+</html>
